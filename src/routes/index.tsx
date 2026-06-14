@@ -40,16 +40,30 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Mode = "build" | "audit" | "split";
+type Mode = "build" | "expand" | "audit" | "split";
 
 function Index() {
   const [mode, setMode] = useState<Mode>("build");
+  const [seededValues, setSeededValues] = useState<Values | null>(null);
 
   return (
     <div className="min-h-screen bg-surface text-foreground font-sans">
       <Header mode={mode} onMode={setMode} />
       <main className="max-w-screen-xl mx-auto px-5 py-8 md:py-12">
-        {mode === "build" && <Builder />}
+        {mode === "build" && (
+          <Builder
+            seed={seededValues}
+            onSeedConsumed={() => setSeededValues(null)}
+          />
+        )}
+        {mode === "expand" && (
+          <Expand
+            onUseInBuilder={(v) => {
+              setSeededValues(v);
+              setMode("build");
+            }}
+          />
+        )}
         {mode === "audit" && <Audit />}
         {mode === "split" && <Splitter />}
       </main>
@@ -63,6 +77,7 @@ function Index() {
 function Header({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
   const tabs: { id: Mode; label: string }[] = [
     { id: "build", label: "Build" },
+    { id: "expand", label: "Expand" },
     { id: "audit", label: "Audit" },
     { id: "split", label: "Split" },
   ];
