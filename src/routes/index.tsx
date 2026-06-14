@@ -124,7 +124,7 @@ function Builder({
   const [openTipFor, setOpenTipFor] = useState<ElementId | null>(ELEMENTS[0].id);
 
   // If a seed arrives after mount (switching tabs), hydrate once.
-  useMemo(() => {
+  useEffect(() => {
     if (seed) {
       setValues(seed);
       const firstFilled = ELEMENTS.find((e) => seed[e.id])?.id ?? ELEMENTS[0].id;
@@ -134,6 +134,7 @@ function Builder({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seed]);
+
 
 
   const setValue = (id: ElementId, v: string) =>
