@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -7,11 +8,14 @@ import {
   ClipboardCheck,
   GripVertical,
   Lightbulb,
+  Loader2,
   Plus,
   Sparkles,
   Trash2,
+  Wand2,
   X,
 } from "lucide-react";
+import { expandPrompt } from "@/lib/expand.functions";
 import {
   ELEMENTS,
   STARTERS,
