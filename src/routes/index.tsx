@@ -768,7 +768,181 @@ function shortRef(task: string) {
   return `"${trimmed.slice(0, 77)}…"`;
 }
 
+/* ---------------------------------- Expand --------------------------------- */
+
+function Expand({ onUseInBuilder }: { onUseInBuilder: (v: Values) => void }) {
+  const expand = useServerFn(expandPrompt);
+  const [seed, setSeed] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [values, setValues] = useState<Values | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const assembled = useMemo(
+    () => (values ? assemblePrompt(values) : ""),
+    [values],
+  );
+  const filledCount = values
+    ? ELEMENTS.filter((e) => (values[e.id] ?? "").trim().length > 0).length
+    : 0;
+
+  const run = async () => {
+    if (!seed.trim() || loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await expand({ data: { seed: seed.trim() } });
+      setValues(res.values);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copy = async () => {
+    if (!assembled) return;
+    try {
+      await navigator.clipboard.writeText(assembled);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const update = (id: ElementId, v: string) =>
+    setValues((prev) => ({ ...(prev ?? {}), [id]: v }));
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div className="lg:col-span-7 space-y-6">
+        <section className="space-y-3">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-balance">
+            Expand a rough question.
+          </h2>
+          <p className="text-muted-foreground text-base max-w-[56ch] text-pretty">
+            Paste a half-formed prompt or question. We expand it into all ten
+            elements so you can edit, copy, or push it into the builder.
+          </p>
+        </section>
+
+        <textarea
+          value={seed}
+          onChange={(e) => setSeed(e.target.value)}
+          placeholder="e.g. Help me write a cold email to a VC..."
+          className="w-full bg-panel border-none ring-1 ring-border rounded-xl p-4 text-sm focus:outline-none focus:ring-accent transition-shadow min-h-[140px] resize-y leading-relaxed"
+        />
+
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-muted-foreground font-mono">
+            {seed.trim().split(/\s+/).filter(Boolean).length} words
+          </p>
+          <button
+            onClick={run}
+            disabled={!seed.trim() || loading}
+            className="text-xs font-semibold px-4 py-2 bg-accent text-accent-foreground rounded-md inline-flex items-center gap-1.5 hover:bg-accent-soft transition-colors disabled:opacity-50"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" /> Expanding…
+              </>
+            ) : (
+              <>
+                <Wand2 className="size-3.5" /> Expand into 10 elements
+              </>
+            )}
+          </button>
+        </div>
+
+        {error && (
+          <div className="text-xs text-destructive bg-destructive/10 ring-1 ring-destructive/20 rounded-lg p-3">
+            {error}
+          </div>
+        )}
+
+        {values && (
+          <div className="space-y-2 pt-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground pb-1">
+              Expanded elements
+            </h3>
+            {ELEMENTS.map((el, idx) => {
+              const v = values[el.id] ?? "";
+              return (
+                <div
+                  key={el.id}
+                  className="ring-1 ring-border bg-surface rounded-xl p-4 space-y-2"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono bg-secondary text-muted-foreground size-5 flex items-center justify-center rounded-full">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <h4 className="text-xs font-semibold">{el.label}</h4>
+                  </div>
+                  <textarea
+                    value={v}
+                    onChange={(e) => update(el.id, e.target.value)}
+                    placeholder={el.placeholder}
+                    className="w-full bg-transparent border-none focus:outline-none text-sm leading-relaxed resize-y min-h-[56px] placeholder:text-muted-foreground/40"
+                  />
+                </div>
+              );
+            })}
+            <button
+              onClick={() => onUseInBuilder(values)}
+              className="w-full text-xs font-medium text-muted-foreground hover:text-foreground border border-dashed border-border rounded-xl py-3 inline-flex items-center justify-center gap-1.5"
+            >
+              <ChevronRight className="size-3.5" /> Open in Builder
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div className="ring-1 ring-black/5 rounded-xl bg-accent p-1 shadow-xl shadow-accent/10">
+          <div className="bg-accent-soft rounded-lg p-6 space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
+                Expanded Prompt
+              </h3>
+              <span className="text-[10px] font-mono text-zinc-500">
+                {filledCount}/{ELEMENTS.length} elements
+              </span>
+            </div>
+            <div className="font-mono text-[13px] leading-relaxed text-zinc-300 min-h-[260px] max-h-[44vh] overflow-y-auto whitespace-pre-wrap">
+              {assembled ? (
+                <ColoredPreview text={assembled} />
+              ) : (
+                <span className="text-zinc-600 italic">
+                  Drop a rough question on the left and we&rsquo;ll architect the
+                  full prompt here.
+                </span>
+              )}
+            </div>
+            <button
+              onClick={copy}
+              disabled={!assembled}
+              className="w-full bg-surface text-foreground text-sm font-semibold py-2.5 rounded-lg ring-1 ring-white/10 hover:bg-secondary transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {copied ? (
+                <>
+                  <ClipboardCheck className="size-4" /> Copied
+                </>
+              ) : (
+                <>
+                  <Clipboard className="size-4" /> Copy prompt
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------------------------- Footer --------------------------------- */
+
 
 function Footer() {
   return (
