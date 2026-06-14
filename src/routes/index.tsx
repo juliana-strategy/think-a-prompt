@@ -112,10 +112,29 @@ function Header({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
 
 /* ---------------------------------- Builder -------------------------------- */
 
-function Builder() {
-  const [values, setValues] = useState<Values>({});
+function Builder({
+  seed,
+  onSeedConsumed,
+}: {
+  seed: Values | null;
+  onSeedConsumed: () => void;
+}) {
+  const [values, setValues] = useState<Values>(seed ?? {});
   const [activeId, setActiveId] = useState<ElementId>(ELEMENTS[0].id);
   const [openTipFor, setOpenTipFor] = useState<ElementId | null>(ELEMENTS[0].id);
+
+  // If a seed arrives after mount (switching tabs), hydrate once.
+  useMemo(() => {
+    if (seed) {
+      setValues(seed);
+      const firstFilled = ELEMENTS.find((e) => seed[e.id])?.id ?? ELEMENTS[0].id;
+      setActiveId(firstFilled);
+      setOpenTipFor(null);
+      onSeedConsumed();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed]);
+
 
   const setValue = (id: ElementId, v: string) =>
     setValues((prev) => ({ ...prev, [id]: v }));
