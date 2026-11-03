@@ -29,7 +29,7 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Question Architect — Design better AI prompts" },
+      { title: "Question Architect: design better AI prompts" },
       {
         name: "description",
         content:
@@ -75,11 +75,11 @@ function Index() {
 /* ---------------------------------- Header --------------------------------- */
 
 function Header({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
-  const tabs: { id: Mode; label: string }[] = [
+  const tabs: { id: Mode; label: string; sub?: string }[] = [
     { id: "build", label: "Build" },
-    { id: "expand", label: "Expand" },
-    { id: "audit", label: "Audit" },
-    { id: "split", label: "Split" },
+    { id: "expand", label: "Expand", sub: "Grow a short question into a full prompt" },
+    { id: "audit", label: "Audit", sub: "Check a prompt you already have" },
+    { id: "split", label: "Split", sub: "Break a big ask into steps" },
   ];
   return (
     <header className="border-b border-border bg-surface/80 backdrop-blur-sm sticky top-0 z-50">
