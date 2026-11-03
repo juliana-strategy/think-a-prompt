@@ -198,6 +198,13 @@ function Builder({
             the task, skip what doesn&rsquo;t. Your prompt assembles in real time on the right.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              onClick={() => applyStarter(EXAMPLE)}
+              className="text-[11px] px-3 py-1.5 bg-accent text-accent-foreground rounded-full font-medium hover:bg-accent-soft transition-colors"
+              title="Sample: fill all ten elements with a worked Product / Strategy example"
+            >
+              Load an example
+            </button>
             {STARTERS.map((s) => (
               <button
                 key={s.id}
@@ -376,7 +383,7 @@ function PreviewPanel({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      /* clipboard blocked — silent fail */
+      /* clipboard blocked: silent fail */
     }
   };
 
