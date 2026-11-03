@@ -993,7 +993,8 @@ function Footer() {
             The methodology
           </h4>
           <p className="text-sm text-muted-foreground max-w-[32ch] leading-relaxed">
-            Built on the QI framework for executive question design. Precision over volume.
+            Built on the precision-questioning method from Columbia Business School's AI
+            leadership course.
           </p>
         </div>
         <div className="space-y-3">
@@ -1001,7 +1002,7 @@ function Footer() {
             What this is
           </h4>
           <p className="text-sm text-muted-foreground max-w-[32ch] leading-relaxed">
-            A thinking tool, not a chat interface. We help you build the question — you
+            A thinking tool, not a chat interface. We help you build the question. You
             run it in any AI you trust.
           </p>
         </div>
