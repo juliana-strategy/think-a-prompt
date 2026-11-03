@@ -425,6 +425,9 @@ function PreviewPanel({
               </>
             )}
           </button>
+          <span aria-live="polite" className="sr-only">
+            {copied ? "Prompt copied to clipboard" : ""}
+          </span>
         </div>
       </div>
     </div>
@@ -618,7 +621,7 @@ function Splitter() {
     setSteps([
       newStep(`Frame the problem: restate ${shortRef(t)} in your own words, list the assumptions, and identify the audience.`),
       newStep(`Gather inputs: collect the relevant facts, prior work, and constraints needed to address ${shortRef(t)}.`),
-      newStep(`Generate options: produce 3–5 candidate approaches with their trade-offs.`),
+      newStep(`Generate options: produce 3 to 5 candidate approaches with their trade-offs.`),
       newStep(`Pressure-test: surface the strongest objection to each option and what would change your mind.`),
       newStep(`Synthesize: recommend one path and outline the first concrete step.`),
     ]);
@@ -669,7 +672,7 @@ function Splitter() {
             Split a complex task into a sequence.
           </h2>
           <p className="text-muted-foreground text-base max-w-[56ch] text-pretty">
-            Big questions produce mediocre answers. Break your task into 2&ndash;5
+            Big questions produce mediocre answers. Break your task into 2 to 5
             ordered sub-prompts that you can run, review, and chain.
           </p>
         </section>
