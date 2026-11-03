@@ -95,13 +95,22 @@ function Header({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
             <button
               key={t.id}
               onClick={() => onMode(t.id)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors ${
+              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors text-center ${
                 mode === t.id
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.label}
+              <span className="block leading-tight">{t.label}</span>
+              {t.sub && (
+                <span
+                  className={`block text-[9px] leading-tight mt-0.5 max-w-[16ch] ${
+                    mode === t.id ? "text-accent-foreground/70" : "text-muted-foreground/70"
+                  }`}
+                >
+                  {t.sub}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -120,6 +129,26 @@ function Builder({
   onSeedConsumed: () => void;
 }) {
   const [values, setValues] = useState<Values>(seed ?? {});
+  // Sample: a fully worked Product / Strategy example, shown on demand.
+  const EXAMPLE: Values = {
+    role: "senior product manager at a consumer fintech app with 8 years shipping payment and social-money features",
+    context:
+      "Our app has 2M monthly active users. Support tickets show groups of friends struggle to split rent, dinners, and trips. Competitors launched bill-splitting last year and we are losing younger users to them.",
+    task: "Write a one-page brief for a bill-splitting feature that I can bring to our quarterly planning review.",
+    specificity:
+      "Focus on peer-to-peer splits between existing app users only. Scope to the US market. Assume a 2-person team and one quarter of build time.",
+    tone: "Direct and executive, like an internal memo. No hype, no buzzwords.",
+    constraints:
+      "Don't propose blockchain or crypto rails. Don't assume new headcount. Do reference our existing P2P transfer infrastructure.",
+    examples:
+      "A brief I liked in the past opened with the user problem in two sentences, then a metric, then the proposal.",
+    format:
+      "One page: Problem, Evidence, Proposal, Success metrics, Risks. Use short headings and bullets, under 400 words total.",
+    openEnded:
+      "Include the strongest argument against building this now, and what evidence would change your mind.",
+    iteration:
+      "If any assumption about our infrastructure is uncertain, ask me up to 3 clarifying questions before drafting.",
+  };
   const [activeId, setActiveId] = useState<ElementId>(ELEMENTS[0].id);
   const [openTipFor, setOpenTipFor] = useState<ElementId | null>(ELEMENTS[0].id);
 
