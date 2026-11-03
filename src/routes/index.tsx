@@ -29,7 +29,7 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Question Architect — Design better AI prompts" },
+      { title: "Question Architect: design better AI prompts" },
       {
         name: "description",
         content:
@@ -75,11 +75,11 @@ function Index() {
 /* ---------------------------------- Header --------------------------------- */
 
 function Header({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
-  const tabs: { id: Mode; label: string }[] = [
+  const tabs: { id: Mode; label: string; sub?: string }[] = [
     { id: "build", label: "Build" },
-    { id: "expand", label: "Expand" },
-    { id: "audit", label: "Audit" },
-    { id: "split", label: "Split" },
+    { id: "expand", label: "Expand", sub: "Grow a short question into a full prompt" },
+    { id: "audit", label: "Audit", sub: "Check a prompt you already have" },
+    { id: "split", label: "Split", sub: "Break a big ask into steps" },
   ];
   return (
     <header className="border-b border-border bg-surface/80 backdrop-blur-sm sticky top-0 z-50">
@@ -95,13 +95,22 @@ function Header({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
             <button
               key={t.id}
               onClick={() => onMode(t.id)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors ${
+              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors text-center ${
                 mode === t.id
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.label}
+              <span className="block leading-tight">{t.label}</span>
+              {t.sub && (
+                <span
+                  className={`block text-[9px] leading-tight mt-0.5 max-w-[16ch] ${
+                    mode === t.id ? "text-accent-foreground/70" : "text-muted-foreground/70"
+                  }`}
+                >
+                  {t.sub}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -120,6 +129,26 @@ function Builder({
   onSeedConsumed: () => void;
 }) {
   const [values, setValues] = useState<Values>(seed ?? {});
+  // Sample: a fully worked Product / Strategy example, shown on demand.
+  const EXAMPLE: Values = {
+    role: "senior product manager at a consumer fintech app with 8 years shipping payment and social-money features",
+    context:
+      "Our app has 2M monthly active users. Support tickets show groups of friends struggle to split rent, dinners, and trips. Competitors launched bill-splitting last year and we are losing younger users to them.",
+    task: "Write a one-page brief for a bill-splitting feature that I can bring to our quarterly planning review.",
+    specificity:
+      "Focus on peer-to-peer splits between existing app users only. Scope to the US market. Assume a 2-person team and one quarter of build time.",
+    tone: "Direct and executive, like an internal memo. No hype, no buzzwords.",
+    constraints:
+      "Don't propose blockchain or crypto rails. Don't assume new headcount. Do reference our existing P2P transfer infrastructure.",
+    examples:
+      "A brief I liked in the past opened with the user problem in two sentences, then a metric, then the proposal.",
+    format:
+      "One page: Problem, Evidence, Proposal, Success metrics, Risks. Use short headings and bullets, under 400 words total.",
+    openEnded:
+      "Include the strongest argument against building this now, and what evidence would change your mind.",
+    iteration:
+      "If any assumption about our infrastructure is uncertain, ask me up to 3 clarifying questions before drafting.",
+  };
   const [activeId, setActiveId] = useState<ElementId>(ELEMENTS[0].id);
   const [openTipFor, setOpenTipFor] = useState<ElementId | null>(ELEMENTS[0].id);
 
@@ -169,6 +198,13 @@ function Builder({
             the task, skip what doesn&rsquo;t. Your prompt assembles in real time on the right.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              onClick={() => applyStarter(EXAMPLE)}
+              className="text-[11px] px-3 py-1.5 bg-accent text-accent-foreground rounded-full font-medium hover:bg-accent-soft transition-colors"
+              title="Sample: fill all ten elements with a worked Product / Strategy example"
+            >
+              Load an example
+            </button>
             {STARTERS.map((s) => (
               <button
                 key={s.id}
@@ -347,7 +383,7 @@ function PreviewPanel({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      /* clipboard blocked — silent fail */
+      /* clipboard blocked: silent fail */
     }
   };
 
@@ -389,6 +425,9 @@ function PreviewPanel({
               </>
             )}
           </button>
+          <span aria-live="polite" className="sr-only">
+            {copied ? "Prompt copied to clipboard" : ""}
+          </span>
         </div>
       </div>
     </div>
@@ -582,7 +621,7 @@ function Splitter() {
     setSteps([
       newStep(`Frame the problem: restate ${shortRef(t)} in your own words, list the assumptions, and identify the audience.`),
       newStep(`Gather inputs: collect the relevant facts, prior work, and constraints needed to address ${shortRef(t)}.`),
-      newStep(`Generate options: produce 3–5 candidate approaches with their trade-offs.`),
+      newStep(`Generate options: produce 3 to 5 candidate approaches with their trade-offs.`),
       newStep(`Pressure-test: surface the strongest objection to each option and what would change your mind.`),
       newStep(`Synthesize: recommend one path and outline the first concrete step.`),
     ]);
@@ -633,7 +672,7 @@ function Splitter() {
             Split a complex task into a sequence.
           </h2>
           <p className="text-muted-foreground text-base max-w-[56ch] text-pretty">
-            Big questions produce mediocre answers. Break your task into 2&ndash;5
+            Big questions produce mediocre answers. Break your task into 2 to 5
             ordered sub-prompts that you can run, review, and chain.
           </p>
         </section>
@@ -954,7 +993,8 @@ function Footer() {
             The methodology
           </h4>
           <p className="text-sm text-muted-foreground max-w-[32ch] leading-relaxed">
-            Built on the QI framework for executive question design. Precision over volume.
+            Built on the precision-questioning method from Columbia Business School's AI
+            leadership course.
           </p>
         </div>
         <div className="space-y-3">
@@ -962,7 +1002,7 @@ function Footer() {
             What this is
           </h4>
           <p className="text-sm text-muted-foreground max-w-[32ch] leading-relaxed">
-            A thinking tool, not a chat interface. We help you build the question — you
+            A thinking tool, not a chat interface. We help you build the question. You
             run it in any AI you trust.
           </p>
         </div>
