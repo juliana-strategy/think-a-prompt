@@ -29,12 +29,20 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Question Architect: design better AI prompts" },
+      { title: "Question Architect: Turn a vague request into a precise AI prompt" },
       {
         name: "description",
         content:
-          "Walk through the 10 elements of a strong prompt, then copy a precision-built question into any AI tool.",
+          "Question Architect: Turn a vague request into a precise AI prompt",
       },
+      { property: "og:title", content: "Question Architect: Turn a vague request into a precise AI prompt" },
+      { property: "og:description", content: "Question Architect: Turn a vague request into a precise AI prompt" },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://think-a-prompt.lovable.app/og-image.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Question Architect: Turn a vague request into a precise AI prompt" },
+      { name: "twitter:description", content: "Question Architect: Turn a vague request into a precise AI prompt" },
+      { name: "twitter:image", content: "https://think-a-prompt.lovable.app/og-image.png" },
     ],
   }),
   component: Index,
